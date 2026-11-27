@@ -1,14 +1,5 @@
 /* A warm paper recipe spread, with a different composition from the shop counter. */
-.kitchen-cover { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:center; gap:clamp(20px,4vw,78px); background:#f6dc9f; padding-block:clamp(17px,2.4vw,36px); border-bottom:1px solid #dbc08d; }
-.cookbook-intro { padding-bottom:9px; }
-.cookbook-intro .breadcrumbs { color:var(--muted); }
-.cookbook-intro h1 { font-size:clamp(78px,7.8vw,140px); line-height:.88; margin:10px 0 16px; color:var(--brand-deep); }
-.inner-page .cookbook-intro h1 em { color:#8b461d; }
-.cookbook-intro>p { max-width:43ch; font-size:clamp(16px,1.3vw,21px); line-height:1.5; }
-.cookbook-intro .button { margin-top:clamp(14px,1.6vw,24px); }
-.cookbook-photo { height:clamp(242px,25vw,420px); border-radius:clamp(18px,3vw,48px) 10px; overflow:hidden; box-shadow:5px 5px 0 #d9ac55; }
-.cookbook-photo img,.recipe-image img { width:100%; height:100%; object-fit:cover; }
-.cookbook-photo img { object-position:center 52%; }
+.recipe-image img { width:100%; height:100%; object-fit:cover; }
 .recipe-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:clamp(12px,2vw,30px); margin-top:22px; }
 .recipe-card { overflow:hidden; border-radius:17px; background:var(--paper); border:1px solid var(--line); scroll-margin-top:8px; }
 .recipe-image { aspect-ratio:1.8; overflow:hidden; background:#edd3a1; }
@@ -57,13 +48,6 @@
   .recipe-image img { position:absolute; inset:0; }
 }
 @media (max-width:680px) {
-  .kitchen-cover { grid-template-columns:minmax(0,1.25fr) minmax(0,.82fr); gap:10px; padding-block:7px 17px; }
-  .cookbook-intro { padding:0; }
-  .cookbook-intro h1 { font-size:clamp(44px,8.75vw,70px); margin:0 0 9px; }
-  .cookbook-intro>p { font-size:14px; line-height:1.4; }
-  .cookbook-intro .button { min-height:44px; font-size:13px; padding:10px 14px; margin-top:12px; }
-  .cookbook-photo { height:100%; min-height:165px; max-height:245px; border-radius:20px 6px; box-shadow:3px 3px 0 #d9ac55; }
-  .cookbook-photo img { object-position:52% center; }
   .recipe-grid { margin-top:16px; }
   .recipe-top { grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr); }
   .recipe-intro { padding:12px; }

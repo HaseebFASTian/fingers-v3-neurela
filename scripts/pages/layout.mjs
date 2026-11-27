@@ -10,6 +10,17 @@ export function icon(id) {
   return `<svg class="icon" aria-hidden="true"><use href="#icon-${id}"/></svg>`;
 }
 
+export function pageBanner({ id, lead, accent, photo }) {
+  const base = `/assets/${photo}`;
+  return `<header class="page-banner">
+    <picture aria-hidden="true">
+      <source media="(max-width: 700px)" srcset="${base}-mobile.webp">
+      <img src="${base}.webp" width="1920" height="360" alt="" fetchpriority="high">
+    </picture>
+    <h1 id="${id}">${e(lead)} <span>${e(accent)}</span></h1>
+  </header>`;
+}
+
 // The homepage owns the masthead, menu and footer, including the original logo and icons.
 function fragment(home, pattern) {
   const part = home.match(pattern)?.[0];

@@ -1,6 +1,6 @@
 import { products } from '../../src/products.js';
 import { kitchenPath, productPath, shopPath } from '../../src/shop-paths.js';
-import { e, crumbs, layout } from './layout.mjs';
+import { e, layout, pageBanner } from './layout.mjs';
 
 const recipes = [
   {
@@ -56,9 +56,7 @@ function recipeCard(recipe) {
 
 export function kitchen(home) {
   const description = 'Cook along with Neurela. Make a naan pizza on the tava, a green chutney cheddar toastie or a roasted pepper pasta bake, with ingredients, methods and cheese packs for each dish.';
-  const content = `<section class="kitchen-cover collection-section" aria-labelledby="kitchen-name">
-    <div class="cookbook-intro">${crumbs([['In the kitchen']])}<h1 id="kitchen-name">In the <em>kitchen.</em></h1><p>Make naan pizza on the tava, toast cheddar with green chutney, or take a bubbling pasta bake straight to the table.</p>
-    <a href="#recipes" class="button button-dark">Choose a recipe</a></div><div class="cookbook-photo"><img src="/assets/kitchen-worktop.webp" srcset="/assets/kitchen-worktop-640.webp 640w, /assets/kitchen-worktop.webp 1440w" sizes="(max-width:680px) 38vw, 52vw" alt="Hands scattering mozzarella over tomato-topped naan on a wooden kitchen counter" width="1440" height="960" fetchpriority="high"></div></section>
+  const content = `${pageBanner({ id: 'kitchen-name', lead: 'In the', accent: 'Kitchen', photo: 'tava-kitchen-banner' })}
     <section id="recipes" class="cookbook collection-section" aria-labelledby="recipes-title"><div class="section-lead reveal"><h2 id="recipes-title">What’s cooking?</h2><p>Open a dish for the ingredients, method and cheese.</p></div>
     <div class="recipe-grid">${recipes.map(recipeCard).join('')}</div></section>
     <section class="cut-guide collection-section" aria-labelledby="guide-title"><div><h2 id="guide-title">Which cut for which dish?</h2><p>Start with what you’re making, then choose how you want the cheese to sit, spread or melt.</p></div><ul>${guide.map(([cut,name,hint])=>`<li><a href="${shopPath}?cut=${cut}#cheese-shelf"><strong>${name}</strong><span>${e(hint)}</span></a></li>`).join('')}</ul></section>`;

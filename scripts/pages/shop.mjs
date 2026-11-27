@@ -2,7 +2,7 @@ import { products } from '../../src/products.js';
 import { productPresentation } from '../../src/product-presentation.js';
 import { productPath, shopPath, kitchenPath } from '../../src/shop-paths.js';
 import { cuts, cheeseNotes, scenes } from './cheese-notes.mjs';
-import { e, icon, crumbs, layout } from './layout.mjs';
+import { e, icon, crumbs, layout, pageBanner } from './layout.mjs';
 
 const byId = new Map(products.map(p => [p.id, p]));
 
@@ -17,10 +17,7 @@ function productCard(p, eager = false) {
 
 export function shop(home) {
   const description = 'Browse Neurela mozzarella, cheddar and cheese blends. Compare ten cheeses by cut and flavour, see their pack sizes and save a pack to your enquiry.';
-  const sections = `<div class="counter-hero"><div class="counter-copy">${crumbs([['Our cheese']])}<h1>Our <em>cheese.</em></h1>
-    <p>From a slice for one toastie to shreds for a whole tray of pizza. Find the cut, flavour and pack that fit your kitchen.</p>
-    <a class="button button-yellow" href="#cheese-shelf">Browse the range ${icon('cheese')}</a></div>
-    <div class="counter-photo"><img src="/assets/cheese-counter.webp" srcset="/assets/cheese-counter-640.webp 640w, /assets/cheese-counter.webp 1440w" sizes="(max-width:680px) 45vw, 57vw" alt="${e(scenes.counter.alt)}" width="1440" height="960" fetchpriority="high"></div></div>
+  const sections = `${pageBanner({ id: 'shop-name', lead: 'Our', accent: 'Cheese', photo: 'cheesemonger-banner' })}
     <section id="cheese-shelf" class="collection-section shelf-section" aria-labelledby="shelf-title"><div class="section-lead reveal"><h2 id="shelf-title">The cheese counter</h2><p>Choose a cheese to see its packs and cooking ideas.</p></div>
     <form class="shelf-filters" id="shelf-filters" role="search" hidden>
     <label class="shelf-search">Find a cheese<span>${icon('search')}<input type="search" name="q" placeholder="Try cheddar or 200 g" maxlength="100" autocomplete="off" enterkeyhint="search"></span></label>
