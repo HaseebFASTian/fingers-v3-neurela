@@ -1,6 +1,6 @@
 # Neurela — Made for the melt.
 
-Standalone Neurela cheese homepage, part of the 5 Fingers Dairy brand family.
+Standalone Neurela cheese website, part of the 5 Fingers Dairy brand family.
 
 - Production: https://fingers-v3-neurela.pages.dev/
 - GitHub: https://github.com/HaseebFASTian/fingers-v3-neurela
@@ -11,6 +11,8 @@ Standalone Neurela cheese homepage, part of the 5 Fingers Dairy brand family.
 Plain semantic HTML, responsive CSS and native JavaScript modules. No runtime framework or third-party browser scripts. All fonts, imagery, product data and catalogue PDF are served locally.
 
 The homepage contains the cheese hero, format menu, food inspiration banners, searchable complete catalogue, food-service introduction, Neurela story, serving ideas, five FAQs, saved-product enquiry preview and brand-family footer. Mobile has compact two-column product cards, drawer navigation and a bottom navigation bar.
+
+The shop lives at `/our-cheese/` with shareable search and cut filters. All ten cheeses have static detail pages under `/our-cheese/{slug}/` with pack selection, cooking notes and related cheeses. `/in-the-kitchen/` includes three cook-along recipes and a cut guide. Legacy homepage range and kitchen bookmarks lead to the new pages. The build renders the inner pages and sitemap from `scripts/pages/`.
 
 Approved product data comes from CATALOGUE 5 FINGERS.pdf pages 7–8: 10 cheese products and 18 pack options. The original logo and catalogue-derived product illustrations are copied from the corporate final working website. Generated imagery is illustrative serving/kitchen photography. It does not portray an actual company facility or employee.
 

@@ -1,3 +1,4 @@
+import { productPath, shopPath, kitchenPath } from './shop-paths.js';
 import { products } from './products.js';
 import { productPresentation } from './product-presentation.js';
 import { initMobileUI } from './mobile-ui.js';
@@ -9,7 +10,6 @@ const storageKey = 'neurela-enquiry-v1';
 const selection = new Map();
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let activeFilter = 'all';
-let activeProduct = null;
 let previewText = '';
 let mobileUI = null;
 
@@ -43,6 +43,7 @@ function restoreSelection() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
     if (!Array.isArray(saved)) return;
+    selection.clear();
     saved.forEach(entry => {
       if (!Array.isArray(entry)) return;
       const [id, packIndex] = entry;
@@ -86,6 +87,7 @@ function updateSavedState() {
     button.setAttribute('aria-label', `${isSaved ? 'Remove' : 'Save'} ${product.name}${isSaved ? ' from enquiry' : ' to enquiry'}`);
   });
   renderSavedList();
+  syncPackForm();
   persistSelection();
   refreshVisiblePreview();
 }
@@ -121,9 +123,8 @@ function createProductCard(product) {
   const content = element('div', 'product-content');
   const title = element('h3', '', product.name);
   const sizes = element('p', 'product-sizes', product.packs.map(pack => pack.size).join(' / '));
-  const details = element('button', 'product-details', 'View details');
-  details.type = 'button';
-  details.dataset.product = product.id;
+  const details = element('a', 'product-details', 'View details');
+  details.href = productPath(product.id);
   details.setAttribute('aria-label', `View ${product.name} details`);
   const actions = element('div', 'product-actions');
   actions.append(details, save);
@@ -133,6 +134,7 @@ function createProductCard(product) {
 }
 
 function renderProducts() {
+  if (!$('#product-grid')) return;
   const query = ($('#product-search')?.value || '').trim().toLocaleLowerCase();
   const matching = products.filter(product => {
     const formatMatches = activeFilter === 'all' || product.format === activeFilter;
@@ -267,36 +269,6 @@ function closeDialog(dialog, afterClose) {
   else closeTimers.set(dialog, setTimeout(finish, 220));
 }
 
-function openProduct(id, opener) {
-  const product = productById.get(id);
-  const content = $('#product-dialog-content');
-  const dialog = $('#product-dialog');
-  if (!product || !content || !dialog) return;
-  activeProduct = id;
-  const art = element('div', 'dialog-product-art');
-  const image = element('img');
-  image.src = product.image;
-  image.alt = `${product.brand} ${product.name} pack`;
-  image.width = 768;
-  image.height = 768;
-  art.append(image);
-  const info = element('div', 'dialog-product-info');
-  const title = element('h2', '', product.name);
-  title.id = 'product-dialog-title';
-  info.append(element('p', 'eyebrow', `Neurela · ${product.formatLabel}`), title, element('p', 'dialog-description', product.description));
-  const label = element('label', 'pack-label', 'Choose your pack');
-  label.htmlFor = 'pack-select';
-  const select = packSelect(product, selection.get(id) ?? 0, 'pack-select');
-  const save = element('button', 'button', selection.has(id) ? 'Update saved pack' : 'Save to enquiry');
-  save.id = 'save-pack';
-  save.type = 'button';
-  const note = element('p', 'dialog-note', 'This adds the product to your enquiry list. It does not place an order.');
-  info.append(label, select, save, note);
-  content.replaceChildren(art, info);
-  dialog.setAttribute('aria-labelledby', title.id);
-  openDialog(dialog, opener);
-}
-
 function focusSection(hash, { instant = false, focus = true } = {}) {
   let target;
   try { target = document.querySelector(hash); } catch { return; }
@@ -325,9 +297,6 @@ document.addEventListener('click', event => {
     setFilter(filter.dataset.filter);
   }
 
-  const details = event.target.closest('[data-product]');
-  if (details) openProduct(details.dataset.product, details);
-
   const save = event.target.closest('[data-save]');
   if (save) {
     const product = productById.get(save.dataset.save);
@@ -347,16 +316,6 @@ document.addEventListener('click', event => {
     announce(`${product.name} removed from your enquiry.`);
     const next = $('#saved-list select') || $('#saved-list');
     if (next) { next.tabIndex = next.matches('select') ? 0 : -1; next.focus({ preventScroll: true }); }
-  }
-
-  if (event.target.closest('#save-pack') && activeProduct) {
-    const index = Number($('#pack-select').value);
-    const product = productById.get(activeProduct);
-    if (!product.packs[index]) return;
-    selection.set(activeProduct, index);
-    updateSavedState();
-    announce(`${product.name}, ${product.packs[index].size}, saved to your enquiry.`);
-    closeDialog($('#product-dialog'));
   }
 
   if (event.target.closest('[data-close-dialog]')) closeDialog(event.target.closest('dialog'));
@@ -398,7 +357,9 @@ window.matchMedia('(min-width: 901px)').addEventListener('change', event => {
 });
 
 let scrollFrame = 0;
-const navigationLinks = $$('.mobile-bottom-nav a[href^="#"], .desktop-nav a[href^="#"], #menu-dialog nav a[href^="#"]');
+const navigationLinks = document.body.classList.contains('inner-page')
+  ? []
+  : $$('.mobile-bottom-nav a, .desktop-nav a, #menu-dialog nav a');
 const pageSections = $$('main > section');
 
 function updateNavigation() {
@@ -418,7 +379,8 @@ function updateNavigation() {
     const target = link.closest('.mobile-bottom-nav')
       ? (bottomDestinations[destination] || destination)
       : (destination === 'formats' ? 'home' : destination);
-    const active = target && link.getAttribute('href') === `#${target}`;
+    const targetHref = target === 'range' ? shopPath : target === 'inspiration' ? kitchenPath : `#${target}`;
+    const active = target && link.getAttribute('href') === targetHref;
     link.classList.toggle('active', Boolean(active));
     if (active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
@@ -544,11 +506,45 @@ function initReveals() {
   $$('.reveal').forEach(node => observer.observe(node));
 }
 
+const detailForm = $('#detail-pack');
+const detailProduct = detailForm && productById.get(detailForm.dataset.id);
+
+function syncPackForm(restoreOption = false) {
+  if (!detailProduct) return;
+  const saved = selection.get(detailProduct.id);
+  const options = detailForm.elements.pack;
+  if (restoreOption && saved !== undefined) {
+    const radio = detailForm.querySelector('input[value="' + saved + '"]');
+    if (radio) radio.checked = true;
+  }
+  const matches = saved !== undefined && saved === Number(options.value);
+  $('[data-pack-action]', detailForm).textContent = matches ? 'Pack saved' : saved !== undefined ? 'Update saved pack' : 'Save pack to enquiry';
+  detailForm.querySelector('button[type="submit"]').disabled = matches;
+  $('[data-pack-feedback]', detailForm).textContent = saved === undefined ? '' : detailProduct.packs[saved].size + ' saved to your enquiry.';
+}
+
+detailForm?.addEventListener('change', () => syncPackForm());
+detailForm?.addEventListener('submit', event => {
+  event.preventDefault();
+  const index = Number(detailForm.elements.pack.value);
+  if (!detailProduct || !detailProduct.packs[index]) return;
+  selection.set(detailProduct.id, index);
+  updateSavedState();
+});
+
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  restoreSelection();
+  syncPackForm(true);
+  updateSavedState();
+});
+
 mobileUI = initMobileUI({
   openDialog, closeDialog, setFilter, getActiveFilter: () => activeFilter,
   resetFilters, focusSection, reduceMotion,
 });
 restoreSelection();
+syncPackForm(true);
 renderProducts();
 updateSavedState();
 updateHeader();

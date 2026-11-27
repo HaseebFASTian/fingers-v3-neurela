@@ -57,10 +57,10 @@ export function initMobileUI({ openDialog, closeDialog, setFilter, getActiveFilt
   $('#mobile-search-form')?.addEventListener('submit', event => {
     event.preventDefault();
     const query = ($('#mobile-search')?.value || '').trim();
-    const catalogueSearch = $('#product-search');
-    if (catalogueSearch) catalogueSearch.value = query;
-    setFilter('all');
-    focusSection('#range');
+    const target = new URL('/our-cheese/', location.origin);
+    if (query) target.searchParams.set('q', query);
+    target.hash = 'cheese-shelf';
+    location.assign(target);
   });
 
   document.addEventListener('click', event => {
@@ -90,7 +90,7 @@ export function initMobileUI({ openDialog, closeDialog, setFilter, getActiveFilt
     revealTargets = [];
     if (!mobile.matches || reduceMotion.matches || !('IntersectionObserver' in window)) return;
     revealTargets = [...document.querySelectorAll(
-      'main > section:not(#home) .section-heading, .food-tile, .occasion-card, .story-copy, .kitchen-copy, .faq-intro, .contact-copy, .footer-brand',
+      'main > section:not(#home) .section-heading, .food-tile, .occasion-card, .story-copy, .kitchen-copy, .faq-intro, .contact-copy, .footer-brand, .inner-page .section-lead, .inner-page .use-art, .inner-page .recipe-card',
     )];
     revealObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
