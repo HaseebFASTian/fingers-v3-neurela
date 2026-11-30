@@ -3,12 +3,18 @@ import { readFile, access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { products } from '../src/products.js';
-import { shopPath, kitchenPath, productPath } from '../src/shop-paths.js';
+import { shopPath, kitchenPath, productPath, sectionRoutes, businessPath, contactPath, faqPath } from '../src/shop-paths.js';
 import { sitePages } from './pages/index.mjs';
 import { origin } from './pages/layout.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const pages = sitePages(await readFile(path.join(root, 'index.html'), 'utf8'));
+for (const route of new Set(Object.values(sectionRoutes))) assert.ok(pages.has(route), `Missing page for a former home section: ${route}`);
+for (const product of products) {
+  assert.ok(pages.get(businessPath).includes(`href="${productPath(product.id)}"`), `Pack guide is missing ${product.name}`);
+}
+assert.ok(pages.get(faqPath).includes('src="/src/faq.js"'));
+assert.ok(pages.get(contactPath).includes('<form id="enquiry-form" method="dialog">'));
 const idsByPage = new Map();
 const assets = new Set();
 

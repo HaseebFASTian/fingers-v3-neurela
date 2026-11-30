@@ -60,5 +60,5 @@ export function kitchen(home) {
     <section id="recipes" class="cookbook collection-section" aria-labelledby="recipes-title"><div class="section-lead reveal"><h2 id="recipes-title">What’s cooking?</h2><p>Open a dish for the ingredients, method and cheese.</p></div>
     <div class="recipe-grid">${recipes.map(recipeCard).join('')}</div></section>
     <section class="cut-guide collection-section" aria-labelledby="guide-title"><div><h2 id="guide-title">Which cut for which dish?</h2><p>Start with what you’re making, then choose how you want the cheese to sit, spread or melt.</p></div><ul>${guide.map(([cut,name,hint])=>`<li><a href="${shopPath}?cut=${cut}#cheese-shelf"><strong>${name}</strong><span>${e(hint)}</span></a></li>`).join('')}</ul></section>`;
-  return layout(home, { path: kitchenPath, section: kitchenPath, title: 'In the kitchen', description, image: '/assets/kitchen-worktop.webp', content });
+  return layout(home, { path: kitchenPath, section: kitchenPath, title: 'In the kitchen', description, image: '/assets/kitchen-worktop.webp', stylesheet: '/src/kitchen.css', content });
 }

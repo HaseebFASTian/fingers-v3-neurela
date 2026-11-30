@@ -1,4 +1,4 @@
-import { productPath, shopPath, kitchenPath } from './shop-paths.js';
+import { productPath, sectionRoutes } from './shop-paths.js';
 import { products } from './products.js';
 import { productPresentation } from './product-presentation.js';
 import { initMobileUI } from './mobile-ui.js';
@@ -184,7 +184,14 @@ function packSelect(product, selectedIndex, id) {
 function renderSavedList() {
   const list = $('#saved-list');
   if (!list) return;
+  const emptyPanels = $$('[data-saved-empty]');
+  for (const panel of emptyPanels) panel.hidden = selection.size > 0;
+  for (const panel of $$('[data-saved-filled]')) panel.hidden = selection.size === 0;
   if (!selection.size) {
+    if (emptyPanels.length) {
+      list.replaceChildren();
+      return;
+    }
     list.replaceChildren(element('p', 'saved-empty', 'Save the cheeses you like. Choose a pack and include them in your enquiry.'));
     return;
   }
@@ -198,7 +205,9 @@ function renderSavedList() {
     image.height = 72;
     image.loading = 'lazy';
     const content = element('div', 'saved-item-content');
-    content.append(element('strong', '', product.name));
+    const name = element('a', 'saved-name', product.name);
+    name.href = productPath(id);
+    content.append(name);
     const select = packSelect(product, packIndex);
     select.dataset.savedPack = id;
     content.append(select);
@@ -314,8 +323,8 @@ document.addEventListener('click', event => {
     selection.delete(remove.dataset.removeSaved);
     updateSavedState();
     announce(`${product.name} removed from your enquiry.`);
-    const next = $('#saved-list select') || $('#saved-list');
-    if (next) { next.tabIndex = next.matches('select') ? 0 : -1; next.focus({ preventScroll: true }); }
+    const next = $('#saved-list select') || $('[data-saved-empty]:not([hidden]) a') || $('#saved-list');
+    if (next) { if (next.id === 'saved-list') next.tabIndex = -1; next.focus({ preventScroll: true }); }
   }
 
   if (event.target.closest('[data-close-dialog]')) closeDialog(event.target.closest('dialog'));
@@ -373,13 +382,13 @@ function updateNavigation() {
   const destination = current?.id || '';
   const bottomDestinations = {
     formats: 'home', about: 'home', occasions: 'inspiration',
-    business: 'contact', faq: 'contact',
+    business: 'range', faq: 'home', contact: 'saved-list',
   };
   navigationLinks.forEach(link => {
     const target = link.closest('.mobile-bottom-nav')
       ? (bottomDestinations[destination] || destination)
       : (destination === 'formats' ? 'home' : destination);
-    const targetHref = target === 'range' ? shopPath : target === 'inspiration' ? kitchenPath : `#${target}`;
+    const targetHref = sectionRoutes[target] || `#${target}`;
     const active = target && link.getAttribute('href') === targetHref;
     link.classList.toggle('active', Boolean(active));
     if (active) link.setAttribute('aria-current', 'location');
@@ -433,6 +442,7 @@ function buildEnquiryPreview(form) {
     '',
     `Name: ${values.get('name') || ''}`,
     `Email: ${values.get('email') || ''}`,
+    `Enquiry type: ${form.elements.topic.selectedOptions[0].textContent}`,
     `Business: ${values.get('business') || 'Not specified'}`,
     `City: ${values.get('city') || 'Not specified'}`,
     '',
@@ -551,5 +561,24 @@ updateHeader();
 initReveals();
 // The HTML starts with submission disabled. Enable only after the local-only
 // submit handler and all supporting UI have been installed successfully.
+const topicField = $('#enquiry-form select[name="topic"]');
+const requestedTopic = new URLSearchParams(location.search).get('topic');
+if (topicField && [...topicField.options].some(option => option.value === requestedTopic)) {
+  topicField.value = requestedTopic;
+}
+if (topicField) {
+  const hints = {
+    product: 'Include the product name and the pack size on the label.',
+    'food-service': 'Tell us the dish, the pack size and how much cheese your kitchen usually uses.',
+    retail: 'Include your market or city, pack formats and approximate quantities.',
+  };
+  const hint = $('#topic-hint');
+  function updateHint() {
+    hint.textContent = hints[topicField.value] || '';
+    hint.hidden = !hint.textContent;
+  }
+  topicField.addEventListener('change', updateHint);
+  updateHint();
+}
 const enquirySubmit = $('#enquiry-form button[type="submit"]');
 if (enquirySubmit) enquirySubmit.disabled = false;

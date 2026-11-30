@@ -1,6 +1,6 @@
 import { products } from '../../src/products.js';
 import { productPresentation } from '../../src/product-presentation.js';
-import { productPath, shopPath, kitchenPath } from '../../src/shop-paths.js';
+import { productPath, shopPath, kitchenPath, contactPath } from '../../src/shop-paths.js';
 import { cuts, cheeseNotes, scenes } from './cheese-notes.mjs';
 import { e, icon, crumbs, layout, pageBanner } from './layout.mjs';
 
@@ -47,7 +47,7 @@ export function detail(home, p) {
     <section class="detail-lead" aria-labelledby="product-name"><div class="detail-image pack-stage tone-${look.tone}"><img src="${p.image}" alt="Neurela ${e(p.name)} pack" width="768" height="768" fetchpriority="high"></div>
     <div class="detail-purchase"><p class="cut-label">${e(p.formatLabel)} <span>·</span> ${e(note.family)}</p><h1 id="product-name">${e(p.name)}</h1><p class="product-intro">${e(note.intro)}</p>
     <form id="detail-pack" data-id="${sectionId}"><fieldset><legend>Choose your pack</legend><div class="pack-options">${p.packs.map((pack, index) => `<label><input type="radio" name="pack" value="${index}" ${index === 0 ? 'checked' : ''}><span>${e(pack.size)} <small>${e(pack.packaging)}</small></span></label>`).join('')}</div></fieldset>
-    <div class="pack-actions"><button type="submit" class="button button-dark" disabled>${icon('heart')}<span data-pack-action>Save pack to enquiry</span></button><a href="/#contact">View enquiry</a></div>
+    <div class="pack-actions"><button type="submit" class="button button-dark" disabled>${icon('heart')}<span data-pack-action>Save pack to enquiry</span></button><a href="${contactPath}">View enquiry</a></div>
     <p class="pack-feedback" role="status" data-pack-feedback></p><noscript><p>Enable JavaScript to save a pack, or <a href="/downloads/5-fingers-catalogue.pdf">download the catalogue</a>.</p></noscript></form></div></section></div>
     <section class="use-panel collection-section"><div class="use-art reveal scene-${note.scene}"><img src="/assets/${scene.image}.webp" alt="${e(scene.alt)}" loading="lazy" width="1200" height="800"></div>
     <div><h2>In your kitchen</h2><ul class="use-list">${note.uses.map(use => `<li>${e(use)}</li>`).join('')}</ul>

@@ -1,9 +1,8 @@
-import { shopPath, kitchenPath } from './shop-paths.js';
+import { sectionRoutes } from './shop-paths.js';
 
-const formerSections = new Map([['#range', shopPath], ['#inspiration', kitchenPath]]);
 function followFormerSection() {
-  const page = formerSections.get(location.hash);
-  if (page) location.replace(page + location.search);
+  const id = location.hash.slice(1);
+  if (Object.hasOwn(sectionRoutes, id)) location.replace(sectionRoutes[id] + location.search);
 }
 followFormerSection();
 window.addEventListener('hashchange', followFormerSection);
